@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#E54E88" />
+  <!-- Utmify (rastreamento de UTMs) -->
+  <script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-xcod-sck data-utmify-prevent-subids async defer></script>
+  <meta name="robots" content="noindex" />
+  <title>Checkout | BELLCINTA</title>
+  <link rel="icon" type="image/x-icon" href="./favicon.ico?v=2" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/checkout.css" />
+  <!-- Meta Pixel Code -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1808858790387405');
+    // Same eventID in the browser pixel and in the Conversions API: Meta counts it once.
+    (function () {
+      var id = 'pv.' + Date.now().toString(36) + '.' + Math.random().toString(36).slice(2, 10);
+      fbq('track', 'PageView', {}, { eventID: id });
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          try {
+            fetch('/api/meta/event', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ eventName: 'PageView', eventId: id, url: location.href }),
+              keepalive: true
+            }).catch(function () {});
+          } catch (e) {}
+        }, 500);
+      });
+    })();
+  </script>
+  <noscript><img height="1" width="1" style="display:none" alt=""
+    src="https://www.facebook.com/tr?id=1808858790387405&ev=PageView&noscript=1" /></noscript>
+  <!-- End Meta Pixel Code -->
+</head>
+<body>
+  <div class="ck">
+    <header class="ck-header">
+      <a href="./index.html" class="ck-header__back" aria-label="Voltar para a loja">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      <a href="./index.html" class="ck-header__logo"><img src="./images/logo.png" alt="BELLCINTA" /></a>
+      <span class="ck-header__secure">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Compra<br />segura
+      </span>
+    </header>
+
+    <ol class="ck-steps" aria-label="Etapas do checkout">
+      <li class="ck-steps__item" data-step="1"><span class="ck-steps__dot">1</span><span class="ck-steps__label">Identificação</span></li>
+      <li class="ck-steps__bar"></li>
+      <li class="ck-steps__item" data-step="2"><span class="ck-steps__dot">2</span><span class="ck-steps__label">Entrega</span></li>
+      <li class="ck-steps__bar"></li>
+      <li class="ck-steps__item" data-step="3"><span class="ck-steps__dot">3</span><span class="ck-steps__label">Pagamento</span></li>
+    </ol>
+
+    <main class="ck-main">
+      <!-- Order total strip -->
+      <button type="button" class="ck-summary-toggle" aria-expanded="false">
+        <span class="ck-summary-toggle__left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span>Resumo do pedido <small class="ck-summary-toggle__count"></small></span>
+          <svg class="ck-summary-toggle__chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+        <strong class="ck-summary-toggle__total"></strong>
+      </button>
+      <div class="ck-summary-drop" hidden></div>
+
+      <!-- STEP 1 -->
+      <section class="ck-card" data-panel="1">
+        <h2 class="ck-card__title"><span class="ck-card__num">1</span> Identificação</h2>
+        <p class="ck-card__hint">Usaremos seus dados para enviar atualizações do pedido.</p>
+        <form class="ck-form" id="form-id" novalidate>
+          <div class="ck-field">
+            <label for="nome">Nome completo</label>
+            <input id="nome" name="nome" autocomplete="name" placeholder="Ex.: Maria da Silva" required />
+            <small class="ck-field__err">Informe seu nome e sobrenome.</small>
+          </div>
+          <div class="ck-field">
+            <label for="email">E-mail</label>
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="seuemail@exemplo.com" required />
+            <small class="ck-field__err">Informe um e-mail válido.</small>
+          </div>
+          <div class="ck-row">
+            <div class="ck-field">
+              <label for="cpf">CPF</label>
+              <input id="cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00" maxlength="14" required />
+              <small class="ck-field__err">CPF inválido.</small>
+            </div>
+            <div class="ck-field">
+              <label for="tel">Celular / WhatsApp</label>
+              <input id="tel" name="tel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(00) 00000-0000" maxlength="15" required />
+              <small class="ck-field__err">Celular inválido.</small>
+            </div>
+          </div>
+          <button type="submit" class="ck-btn">Continuar para entrega
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="ck-card" data-panel="2" hidden>
+        <h2 class="ck-card__title"><span class="ck-card__num">2</span> Entrega</h2>
+        <form class="ck-form" id="form-ship" novalidate>
+          <div class="ck-field ck-field--cep">
+            <label for="cep">CEP</label>
+            <div class="ck-cep">
+              <input id="cep" name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" required />
+              <span class="ck-cep__status" aria-live="polite"></span>
+            </div>
+            <small class="ck-field__err">CEP inválido.</small>
+          </div>
+          <div class="ck-address" hidden>
+            <div class="ck-field">
+              <label for="rua">Endereço</label>
+              <input id="rua" name="rua" autocomplete="address-line1" placeholder="Rua, avenida..." required />
+              <small class="ck-field__err">Informe o endereço.</small>
+            </div>
+            <div class="ck-row">
+              <div class="ck-field">
+                <label for="numero">Número</label>
+                <input id="numero" name="numero" inputmode="numeric" placeholder="123" required />
+                <small class="ck-field__err">Informe o número.</small>
+              </div>
+              <div class="ck-field">
+                <label for="comp">Complemento <em>(opcional)</em></label>
+                <input id="comp" name="comp" autocomplete="address-line2" placeholder="Apto, bloco..." />
+              </div>
+            </div>
+            <div class="ck-field">
+              <label for="bairro">Bairro</label>
+              <input id="bairro" name="bairro" required />
+              <small class="ck-field__err">Informe o bairro.</small>
+            </div>
+            <div class="ck-row ck-row--city">
+              <div class="ck-field">
+                <label for="cidade">Cidade</label>
+                <input id="cidade" name="cidade" autocomplete="address-level2" required />
+                <small class="ck-field__err">Informe a cidade.</small>
+              </div>
+              <div class="ck-field">
+                <label for="uf">UF</label>
+                <input id="uf" name="uf" autocomplete="address-level1" maxlength="2" required />
+                <small class="ck-field__err">UF</small>
+              </div>
+            </div>
+
+            <h3 class="ck-sub">Escolha o frete</h3>
+            <div class="ck-options" role="radiogroup" aria-label="Opções de frete">
+              <label class="ck-option">
+                <input type="radio" name="frete" value="gratis" checked />
+                <span class="ck-option__radio"></span>
+                <span class="ck-option__body">
+                  <span class="ck-option__name">Frete Grátis + Seguro Entrega</span>
+                  <span class="ck-option__desc">Prazo de 5 a 7 dias úteis</span>
+                </span>
+                <span class="ck-option__price ck-option__price--free">Grátis</span>
+              </label>
+              <label class="ck-option">
+                <input type="radio" name="frete" value="expresso" />
+                <span class="ck-option__radio"></span>
+                <span class="ck-option__body">
+                  <span class="ck-option__name">Frete Expresso Prioritário
+                    <span class="ck-tag ck-tag--dark">MAIS RÁPIDO</span>
+                  </span>
+                  <span class="ck-option__desc">Prazo de 2 a 4 dias úteis</span>
+                </span>
+                <span class="ck-option__price" data-ship-price="expresso"></span>
+              </label>
+            </div>
+          </div>
+          <button type="submit" class="ck-btn">Continuar para pagamento
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="ck-card" data-panel="3" hidden>
+        <h2 class="ck-card__title"><span class="ck-card__num">3</span> Pagamento</h2>
+
+        <h3 class="ck-sub ck-sub--first">Você está comprando</h3>
+        <ul class="ck-items"></ul>
+        <div class="ck-totals"></div>
+
+        <h3 class="ck-sub">Forma de pagamento</h3>
+        <form class="ck-form" id="form-pay" novalidate>
+          <div class="ck-options">
+            <label class="ck-option ck-option--pay">
+              <input type="radio" name="metodo" value="pix" checked />
+              <span class="ck-option__radio"></span>
+              <span class="ck-option__body">
+                <span class="ck-option__name">
+                  <svg class="ck-pix-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 17.1a3 3 0 0 1-2.1-.9l-3-3a.6.6 0 0 0-.8 0l-3 3a3 3 0 0 1-2.1.9H6l3.8 3.8a3 3 0 0 0 4.3 0l3.9-3.9h-.4ZM6.6 6.9a3 3 0 0 1 2.1.9l3 3a.6.6 0 0 0 .8 0l3-3a3 3 0 0 1 2.1-.9h.4l-3.9-3.9a3 3 0 0 0-4.3 0L6 6.9h.6Zm14.3 3-2.3-2.3h-1a2 2 0 0 0-1.4.6l-3 3a1.4 1.4 0 0 1-2 0l-3-3a2 2 0 0 0-1.4-.6H5.5l-2.4 2.3a3 3 0 0 0 0 4.3l2.4 2.3h1.3a2 2 0 0 0 1.4-.6l3-3a1.4 1.4 0 0 1 2 0l3 3a2 2 0 0 0 1.4.6h1l2.3-2.3a3 3 0 0 0 0-4.3Z"/></svg>
+                  Pix <span class="ck-tag ck-tag--green">10% OFF</span>
+                </span>
+                <span class="ck-option__desc">Aprovação imediata</span>
+              </span>
+              <span class="ck-option__price" data-pay-price="pix"></span>
+            </label>
+            <label class="ck-option ck-option--pay">
+              <input type="radio" name="metodo" value="entrega" />
+              <span class="ck-option__radio"></span>
+              <span class="ck-option__body">
+                <span class="ck-option__name">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/></svg>
+                  Pagamento na entrega
+                </span>
+              </span>
+              <span class="ck-option__price" data-pay-price="entrega"></span>
+            </label>
+          </div>
+
+          <div class="ck-pay-pix">
+            <div class="ck-pix-box">
+              <p>Pagando no Pix você economiza <strong data-pix-save></strong>.</p>
+              <p class="ck-pix-box__muted">O código Pix será exibido após finalizar o pedido. Pagamento aprovado na hora.</p>
+            </div>
+          </div>
+
+          <div class="ck-pay-entrega" hidden>
+            <div class="ck-field">
+              <label for="ent-numero">Número da casa</label>
+              <input id="ent-numero" inputmode="numeric" placeholder="Ex.: 123" />
+              <small class="ck-field__err">Informe o número.</small>
+            </div>
+            <div class="ck-field">
+              <label for="ent-nome">Nome de quem vai receber</label>
+              <input id="ent-nome" autocomplete="name" placeholder="Nome completo de quem recebe" />
+              <small class="ck-field__err">Informe o nome de quem vai receber.</small>
+            </div>
+            <div class="ck-row">
+              <div class="ck-field">
+                <label for="ent-horario">Horário</label>
+                <input id="ent-horario" placeholder="Ex.: 14h às 18h" />
+                <small class="ck-field__err">Informe o horário.</small>
+              </div>
+              <div class="ck-field">
+                <label for="ent-codigo">Código</label>
+                <input id="ent-codigo" placeholder="Código de acesso, se houver" />
+              </div>
+            </div>
+            <div class="ck-field">
+              <label for="ent-parcelas">Parcelas</label>
+              <select id="ent-parcelas"></select>
+            </div>
+          </div>
+
+          <button type="submit" class="ck-btn ck-btn--finish">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span class="ck-btn__label">Finalizar pedido</span>
+          </button>
+          <p class="ck-secure-note">Ambiente seguro · Seus dados estão protegidos</p>
+        </form>
+      </section>
+
+      <!-- PIX QR CODE -->
+      <section class="ck-card ck-pix" data-panel="pix" hidden>
+        <div class="ck-pix__badge">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 17.1a3 3 0 0 1-2.1-.9l-3-3a.6.6 0 0 0-.8 0l-3 3a3 3 0 0 1-2.1.9H6l3.8 3.8a3 3 0 0 0 4.3 0l3.9-3.9h-.4ZM6.6 6.9a3 3 0 0 1 2.1.9l3 3a.6.6 0 0 0 .8 0l3-3a3 3 0 0 1 2.1-.9h.4l-3.9-3.9a3 3 0 0 0-4.3 0L6 6.9h.6Zm14.3 3-2.3-2.3h-1a2 2 0 0 0-1.4.6l-3 3a1.4 1.4 0 0 1-2 0l-3-3a2 2 0 0 0-1.4-.6H5.5l-2.4 2.3a3 3 0 0 0 0 4.3l2.4 2.3h1.3a2 2 0 0 0 1.4-.6l3-3a1.4 1.4 0 0 1 2 0l3 3a2 2 0 0 0 1.4.6h1l2.3-2.3a3 3 0 0 0 0-4.3Z"/></svg>
+        </div>
+        <h2 class="ck-pix__title">Pague com Pix</h2>
+
+        <ol class="ck-pix__steps" data-pix-steps>
+          <li class="is-active"><span>1</span>Copie o código</li>
+          <li class="ck-pix__steps-line"></li>
+          <li><span>2</span>Abra seu banco</li>
+          <li class="ck-pix__steps-line"></li>
+          <li><span>3</span>Pague com Pix</li>
+        </ol>
+
+        <div class="ck-pix__timer" data-pix-timer hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <strong data-pix-countdown>--:--</strong> restante
+        </div>
+
+        <div class="ck-pix__qr-wrap">
+          <img class="ck-pix__qr" data-pix-qr alt="QR Code Pix" />
+        </div>
+        <p class="ck-pix__caption">Escaneie o QR Code acima ou copie o código abaixo</p>
+
+        <div class="ck-pix__copy-box">
+          <label for="pix-code">Código Pix copia e cola</label>
+          <div class="ck-pix__copy">
+            <input id="pix-code" readonly data-pix-code />
+            <button type="button" class="ck-pix__copy-btn" data-pix-copy>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span>Copiar</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ck-pix__wait" data-pix-wait><span class="ck-spinner"></span> Aguardando pagamento...</div>
+        <p class="ck-pix__note" data-pix-note hidden></p>
+
+        <div class="ck-pix__howto">
+          <strong>Como pagar:</strong>
+          <ol>
+            <li>Copie o código Pix acima</li>
+            <li>Abra o app do seu banco ou carteira digital</li>
+            <li>Escolha pagar com Pix "Copia e Cola"</li>
+            <li>Cole o código e confirme o pagamento</li>
+          </ol>
+          <p>A confirmação aparece nesta tela automaticamente.</p>
+        </div>
+
+        <div class="ck-pix__trust">
+          <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg> Pagamento seguro</span>
+          <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Dados protegidos</span>
+          <span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg> Aprovação imediata</span>
+        </div>
+
+        <div class="ck-pix__order">
+          <div><span>Pedido</span><strong data-pix-order></strong></div>
+          <div><span>Valor</span><strong class="ck-pix__value" data-pix-amount></strong></div>
+        </div>
+      </section>
+      <!-- SUCCESS -->
+      <section class="ck-card ck-success" data-panel="success" hidden></section>
+
+      <!-- EMPTY -->
+      <section class="ck-card ck-empty" data-panel="empty" hidden>
+        <p>Seu carrinho está vazio.</p>
+        <a class="ck-btn" href="./index.html">Voltar para a loja</a>
+      </section>
+    </main>
+
+    <footer class="ck-footer">
+      <div class="ck-footer__badges">
+        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg> Site protegido</span>
+        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Troca grátis</span>
+        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg> Entrega garantida</span>
+      </div>
+      <p>© BELLCINTA · Todos os direitos reservados</p>
+    </footer>
+  </div>
+  <script src="./js/live.js"></script>
+  <script src="./js/checkout.js"></script>
+</body>
+</html>

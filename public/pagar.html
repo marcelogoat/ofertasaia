@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#E54E88" />
+  <!-- Utmify (rastreamento de UTMs) -->
+  <script src="https://cdn.utmify.com.br/scripts/utms/latest.js" data-utmify-prevent-xcod-sck data-utmify-prevent-subids async defer></script>
+  <meta name="robots" content="noindex" />
+  <title>Pagar com Pix | BELLCINTA</title>
+  <link rel="icon" type="image/x-icon" href="./favicon.ico?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/checkout.css" />
+</head>
+<body>
+  <div class="ck">
+    <header class="ck-header">
+      <a href="./index.html" class="ck-header__back" aria-label="Voltar para a loja">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </a>
+      <a href="./index.html" class="ck-header__logo"><img src="./images/logo.png" alt="BELLCINTA" /></a>
+      <span class="ck-header__secure">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Compra<br />segura
+      </span>
+    </header>
+
+    <main class="ck-main">
+      <section class="ck-card" data-panel="loading">
+        <div class="ck-pix__wait" style="display:flex;justify-content:center;"><span class="ck-spinner"></span> Carregando seu Pix...</div>
+      </section>
+
+      <!-- PIX QR CODE -->
+      <section class="ck-card ck-pix" data-panel="pix" hidden>
+        <div class="ck-pix__badge">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 17.1a3 3 0 0 1-2.1-.9l-3-3a.6.6 0 0 0-.8 0l-3 3a3 3 0 0 1-2.1.9H6l3.8 3.8a3 3 0 0 0 4.3 0l3.9-3.9h-.4ZM6.6 6.9a3 3 0 0 1 2.1.9l3 3a.6.6 0 0 0 .8 0l3-3a3 3 0 0 1 2.1-.9h.4l-3.9-3.9a3 3 0 0 0-4.3 0L6 6.9h.6Zm14.3 3-2.3-2.3h-1a2 2 0 0 0-1.4.6l-3 3a1.4 1.4 0 0 1-2 0l-3-3a2 2 0 0 0-1.4-.6H5.5l-2.4 2.3a3 3 0 0 0 0 4.3l2.4 2.3h1.3a2 2 0 0 0 1.4-.6l3-3a1.4 1.4 0 0 1 2 0l3 3a2 2 0 0 0 1.4.6h1l2.3-2.3a3 3 0 0 0 0-4.3Z"/></svg>
+        </div>
+        <h2 class="ck-pix__title">Pague com Pix</h2>
+
+        <div class="ck-pix__timer" data-pix-timer hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <strong data-pix-countdown>--:--</strong> restante
+        </div>
+
+        <div class="ck-pix__qr-wrap">
+          <img class="ck-pix__qr" data-pix-qr alt="QR Code Pix" />
+        </div>
+        <p class="ck-pix__caption">Escaneie o QR Code acima ou copie o código abaixo</p>
+
+        <div class="ck-pix__copy-box">
+          <label for="pix-code">Código Pix copia e cola</label>
+          <div class="ck-pix__copy">
+            <input id="pix-code" readonly data-pix-code />
+            <button type="button" class="ck-pix__copy-btn" data-pix-copy>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span>Copiar</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="ck-pix__wait" data-pix-wait><span class="ck-spinner"></span> Aguardando pagamento...</div>
+        <p class="ck-pix__note" data-pix-note hidden></p>
+
+        <div class="ck-pix__howto">
+          <strong>Como pagar:</strong>
+          <ol>
+            <li>Copie o código Pix acima</li>
+            <li>Abra o app do seu banco ou carteira digital</li>
+            <li>Escolha pagar com Pix "Copia e Cola"</li>
+            <li>Cole o código e confirme o pagamento</li>
+          </ol>
+          <p>A confirmação aparece nesta tela automaticamente.</p>
+        </div>
+
+        <div class="ck-pix__order">
+          <div><span>Valor</span><strong class="ck-pix__value" data-pix-amount></strong></div>
+        </div>
+      </section>
+
+      <!-- PAID -->
+      <section class="ck-card ck-success" data-panel="paid" hidden></section>
+
+      <!-- ERROR -->
+      <section class="ck-card ck-empty" data-panel="error" hidden>
+        <p data-error-text>Não encontramos este Pix.</p>
+        <a class="ck-btn" href="./index.html">Voltar para a loja</a>
+      </section>
+    </main>
+
+    <footer class="ck-footer">
+      <p>© BELLCINTA · Todos os direitos reservados</p>
+    </footer>
+  </div>
+  <script src="./js/pagar.js"></script>
+</body>
+</html>
