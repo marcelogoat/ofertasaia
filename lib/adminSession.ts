@@ -8,8 +8,6 @@
 export const ADMIN_COOKIE = "bc_admin";
 export const SESSION_DAYS = 7;
 
-const enc = new TextEncoder();
-
 function secret() {
   const s = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD;
   return s && s.length >= 8 ? s : null;
@@ -18,6 +16,7 @@ function secret() {
 async function hmac(data: string) {
   const s = secret();
   if (!s) return null;
+  const enc = new TextEncoder();
   const key = await crypto.subtle.importKey("raw", enc.encode(`bellcinta-admin:${s}`), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(data)));
   let bin = "";
