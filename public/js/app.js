@@ -287,7 +287,7 @@ document.addEventListener("DOMContentLoaded", () => {
     subtitle: "Cor: Preto | Compressão &amp; Conforto",
     price: 34.9,
     oldPrice: 89.9,
-    img: "https://miraclebrasil.com/images/product/sutia-renda-preto.png",
+    img: "./images/product/sutia-renda-preto.webp",
     sizes: ["PP", "P", "M", "G", "GG", "XG"],
   };
   let bumpSize = "M";
