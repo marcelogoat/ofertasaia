@@ -536,17 +536,17 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="shipping-calc__options-list">
         <div class="shipping-calc__option-item">
           <div class="shipping-calc__option-details">
-            <span class="shipping-calc__option-name">Frete Expresso (Full)</span>
-            <span class="shipping-calc__option-time">Entrega em 2 a 4 dias úteis</span>
+            <span class="shipping-calc__option-name">Frete Grátis + Seguro Entrega</span>
+            <span class="shipping-calc__option-time">Entrega em 5 a 7 dias úteis</span>
           </div>
           <span class="shipping-calc__option-price">GRÁTIS</span>
         </div>
         <div class="shipping-calc__option-item">
           <div class="shipping-calc__option-details">
-            <span class="shipping-calc__option-name">Correios SEDEX</span>
-            <span class="shipping-calc__option-time">Entrega em 1 a 2 dias úteis</span>
+            <span class="shipping-calc__option-name">Frete Expresso Prioritário</span>
+            <span class="shipping-calc__option-time">Entrega em 2 a 4 dias úteis</span>
           </div>
-          <span class="shipping-calc__option-price">R$ 14,90</span>
+          <span class="shipping-calc__option-price">R$ 16,97</span>
         </div>
       </div>
     `;
