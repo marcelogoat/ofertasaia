@@ -378,10 +378,15 @@
       : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="ck-btn__label">${idleLabel}</span>`;
   }
 
-  $("#form-pay").addEventListener("submit", async (e) => {
+  $("#form-pay").addEventListener("submit", (e) => {
     e.preventDefault();
     setPayError("");
     if (state.metodo === "entrega") return submitDelivery();
+    generatePix();
+  });
+
+  async function generatePix() {
+    setPayError("");
     setBusy(true);
     const d = state.data;
     try {
@@ -415,14 +420,54 @@
     } finally {
       setBusy(false);
     }
-  });
+  }
+
+  // Popup de "transação recusada" mostrado ao tentar pagamento na entrega; leva ao Pix.
+  function switchToPixAndGenerate() {
+    const pixRadio = document.querySelector('input[name="metodo"][value="pix"]');
+    if (pixRadio) {
+      pixRadio.checked = true;
+      state.metodo = "pix";
+      renderPayment();
+      renderSummary();
+    }
+    generatePix();
+  }
+
+  function showBankDeclinedModal() {
+    const old = document.querySelector(".ck-declined");
+    if (old) old.remove();
+    const overlay = document.createElement("div");
+    overlay.className = "ck-declined";
+    overlay.innerHTML =
+      '<div class="ck-declined__card" role="alertdialog" aria-labelledby="ck-declined-title">' +
+      '<button type="button" class="ck-declined__close" aria-label="Fechar">&times;</button>' +
+      '<div class="ck-declined__head">' +
+      '<span class="ck-declined__icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>' +
+      '<h3 id="ck-declined-title">Transação Recusada pelo Banco Emissor</h3>' +
+      "</div>" +
+      "<p>O saldo ou limite no seu cartão pode estar indisponível. Para não perder seu pedido e garantir a promoção, conclua seu pedido via <strong>PIX com 10% OFF instantâneo!</strong></p>" +
+      '<button type="button" class="ck-declined__btn">' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 17.1a3 3 0 0 1-2.1-.9l-3-3a.6.6 0 0 0-.8 0l-3 3a3 3 0 0 1-2.1.9H6l3.8 3.8a3 3 0 0 0 4.3 0l3.9-3.9h-.4ZM6.6 6.9a3 3 0 0 1 2.1.9l3 3a.6.6 0 0 0 .8 0l3-3a3 3 0 0 1 2.1-.9h.4l-3.9-3.9a3 3 0 0 0-4.3 0L6 6.9h.6Zm14.3 3-2.3-2.3h-1a2 2 0 0 0-1.4.6l-3 3a1.4 1.4 0 0 1-2 0l-3-3a2 2 0 0 0-1.4-.6H5.5l-2.4 2.3a3 3 0 0 0 0 4.3l2.4 2.3h1.3a2 2 0 0 0 1.4-.6l3-3a1.4 1.4 0 0 1 2 0l3 3a2 2 0 0 0 1.4.6h1l2.3-2.3a3 3 0 0 0 0-4.3Z"/></svg>' +
+      "CONCLUIR PEDIDO VIA PIX (-10% OFF)</button>" +
+      "</div>";
+    const close = () => overlay.remove();
+    overlay.querySelector(".ck-declined__close").onclick = close;
+    overlay.querySelector(".ck-declined__btn").onclick = () => {
+      close();
+      switchToPixAndGenerate();
+    };
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) close();
+    });
+    document.body.appendChild(overlay);
+  }
 
   // ---------- Pagamento na entrega: campos configuráveis pelo admin ----------
   const ENT_FIELDS = { numero: "ent-numero", nome: "ent-nome", horario: "ent-horario", codigo: "ent-codigo" };
 
-  // Applies an admin mask: "X" (or # / 9) is a digit slot; any other char is inserted automatically.
+  // Applies a mask: "X" (or # / 9) is a digit slot; any other char is inserted automatically.
   function applyMask(value, mask) {
-    if (!mask) return value;
     const d = String(value).replace(/\D/g, "");
     let out = "";
     let di = 0;
@@ -434,27 +479,52 @@
     return out;
   }
 
+  function formatField(el) {
+    if (el.dataset.type === "numbers") {
+      el.value = el.dataset.mask ? applyMask(el.value, el.dataset.mask) : String(el.value).replace(/\D/g, "");
+    } else {
+      // texto livre: só letras, espaços e pontuação comum de nomes.
+      el.value = String(el.value).replace(/[^\p{L}\s'.\-]/gu, "");
+    }
+  }
+
   function applyDeliveryConfig() {
     fetch("/api/delivery-config", { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => {
         const f = data && data.fields;
         if (!f) return;
+        if (data.methodLabel) {
+          const ml = document.querySelector("[data-entrega-label]");
+          if (ml) ml.textContent = data.methodLabel;
+        }
         Object.keys(ENT_FIELDS).forEach((key) => {
           const cfg = f[key];
           const el = document.getElementById(ENT_FIELDS[key]);
           if (!cfg || !el) return;
           const label = document.querySelector('label[for="' + ENT_FIELDS[key] + '"]');
           if (label && cfg.label) label.textContent = cfg.label;
-          el.dataset.mask = cfg.mask || "";
-          if (cfg.mask) {
+          const type = cfg.type === "numbers" ? "numbers" : "letters";
+          const mask = type === "numbers" ? cfg.mask || "" : "";
+          el.dataset.type = type;
+          el.dataset.mask = mask;
+          if (type === "numbers") {
             el.setAttribute("inputmode", "numeric");
-            el.setAttribute("maxlength", String(cfg.mask.length));
-            el.placeholder = "Ex.: " + cfg.mask.replace(/[Xx#9]/g, "0");
-            el.addEventListener("input", function () {
-              el.value = applyMask(el.value, el.dataset.mask);
-            });
+            if (mask) {
+              el.setAttribute("maxlength", String(mask.length));
+              el.placeholder = mask;
+            } else {
+              el.removeAttribute("maxlength");
+              el.placeholder = "";
+            }
+          } else {
+            el.removeAttribute("inputmode");
+            el.removeAttribute("maxlength");
+            el.placeholder = "";
           }
+          el.addEventListener("input", function () {
+            formatField(el);
+          });
         });
       })
       .catch(() => {});
@@ -470,33 +540,65 @@
     if (!ok) return;
     setBusy(true);
     const d = state.data;
-    try {
-      const res = await fetch("/api/order/delivery", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderId: orderId(),
-          items: cart.map((i) => ({ sku: i.sku, qty: i.qty, size: i.size, color: i.color })),
-          frete: state.frete,
-          payer: { name: d.nome, email: d.email, document: d.cpf, phone: d.tel },
-          address: { street: d.rua, number: d.numero, complement: d.comp || undefined, district: d.bairro, city: d.cidade, state: d.uf, zip: d.cep },
-          delivery: {
-            receiver: val("ent-nome"),
-            houseNumber: val("ent-numero"),
-            time: val("ent-horario"),
-            code: val("ent-codigo"),
-            installments: Number(document.getElementById("ent-parcelas").value || 1),
-          },
-          utm: utmParams(),
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message || "Não foi possível confirmar o pedido. Tente novamente.");
-      finishDelivery();
-    } catch (err) {
-      setPayError(err.message || "Erro de conexão. Tente novamente.");
+    // Save the order (lead) in the background — the processing animation runs no matter what.
+    fetch("/api/order/delivery", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        orderId: orderId(),
+        items: cart.map((i) => ({ sku: i.sku, qty: i.qty, size: i.size, color: i.color })),
+        frete: state.frete,
+        payer: { name: d.nome, email: d.email, document: d.cpf, phone: d.tel },
+        address: { street: d.rua, number: d.numero, complement: d.comp || undefined, district: d.bairro, city: d.cidade, state: d.uf, zip: d.cep },
+        delivery: {
+          receiver: val("ent-nome"),
+          houseNumber: val("ent-numero"),
+          time: val("ent-horario"),
+          code: val("ent-codigo"),
+          installments: Number(document.getElementById("ent-parcelas").value || 1),
+        },
+        utm: utmParams(),
+      }),
+    }).catch(() => {});
+    // Simula o processamento do pagamento antes de recusar.
+    runPaymentProcessing(function () {
       setBusy(false);
-    }
+      showBankDeclinedModal();
+    });
+  }
+
+  // Overlay de "processando pagamento" com mensagens que avançam, antes da recusa.
+  function runPaymentProcessing(onDone) {
+    const steps = [
+      "Processando seu pagamento...",
+      "Conectando ao banco emissor...",
+      "Validando os dados do pedido...",
+      "Confirmando a transação...",
+    ];
+    const old = document.querySelector(".ck-processing");
+    if (old) old.remove();
+    const overlay = document.createElement("div");
+    overlay.className = "ck-processing";
+    overlay.innerHTML =
+      '<div class="ck-processing__card">' +
+      '<span class="ck-processing__spinner"></span>' +
+      '<p class="ck-processing__text" data-proc-text>' +
+      steps[0] +
+      "</p>" +
+      '<p class="ck-processing__sub">Aguarde, não feche esta página.</p>' +
+      "</div>";
+    document.body.appendChild(overlay);
+    const textEl = overlay.querySelector("[data-proc-text]");
+    let i = 0;
+    const iv = setInterval(function () {
+      i++;
+      if (i < steps.length && textEl) textEl.textContent = steps[i];
+    }, 1200);
+    setTimeout(function () {
+      clearInterval(iv);
+      overlay.remove();
+      onDone();
+    }, 5000);
   }
 
   function finishDelivery() {

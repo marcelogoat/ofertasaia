@@ -817,34 +817,25 @@ function ShipStatusBadge({ s }: { s: Shipment }) {
 }
 
 // ---------- Na entrega: editor dos campos ----------
-type FieldCfg = { label: string; mask: string };
+type FieldType = "letters" | "numbers";
+type FieldCfg = { label: string; type: FieldType; mask: string };
 type FieldsCfg = { numero: FieldCfg; nome: FieldCfg; horario: FieldCfg; codigo: FieldCfg };
 const FIELD_KEYS: (keyof FieldsCfg)[] = ["numero", "nome", "horario", "codigo"];
 const FIELD_HINT: Record<keyof FieldsCfg, string> = { numero: "1º campo", nome: "2º campo", horario: "3º campo", codigo: "4º campo" };
 
-function applyMaskJS(value: string, mask: string) {
-  if (!mask) return value;
-  const d = value.replace(/\D/g, "");
-  let out = "";
-  let di = 0;
-  for (let i = 0; i < mask.length && di < d.length; i++) {
-    const m = mask[i];
-    if (m === "X" || m === "x" || m === "#" || m === "9") out += d[di++];
-    else out += m;
-  }
-  return out;
-}
-
 function DeliveryFieldsEditor() {
   const [fields, setFields] = useState<FieldsCfg | null>(null);
-  const [preview, setPreview] = useState<Record<string, string>>({});
+  const [methodLabel, setMethodLabel] = useState("");
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
     fetch("/api/delivery-config", { cache: "no-store" })
       .then((r) => r.json())
-      .then((d) => setFields(d.fields))
+      .then((d) => {
+        setFields(d.fields);
+        setMethodLabel(d.methodLabel || "");
+      })
       .catch(() => setMsg("Não foi possível carregar."));
   }, []);
 
@@ -859,11 +850,12 @@ function DeliveryFieldsEditor() {
       const r = await fetch("/api/admin/delivery-config", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fields }),
+        body: JSON.stringify({ methodLabel, fields }),
       });
       if (!r.ok) throw new Error();
       const d = await r.json();
       setFields(d.fields);
+      setMethodLabel(d.methodLabel || "");
       setMsg("Salvo! As mudanças já valem no checkout.");
     } catch {
       setMsg("Erro ao salvar.");
@@ -880,8 +872,12 @@ function DeliveryFieldsEditor() {
         <h2>Configurar campos do checkout</h2>
         <span className="adm-muted">nome e formatação de cada campo</span>
       </div>
+      <label className="adm-fields__method">
+        Nome da forma de pagamento
+        <input value={methodLabel} maxLength={40} placeholder="Ex.: Pagamento na entrega" onChange={(e) => setMethodLabel(e.target.value)} />
+      </label>
       <p className="adm-fields__help">
-        Na máscara, use <strong>X</strong> para cada número. Ex.: <code>XXX X</code> transforma 1234 em <code>123 4</code>. Deixe em branco para texto livre.
+        Escolha o nome e o tipo de cada campo (<strong>texto</strong>, só letras, ou <strong>apenas números</strong>). Para campos de números, a <strong>máscara</strong> formata sozinho: use <code>X</code> para cada número — ex.: <code>XXX X</code> transforma 1234 em <code>123 4</code>.
       </p>
       <div className="adm-fields__grid">
         {FIELD_KEYS.map((k) => (
@@ -892,17 +888,20 @@ function DeliveryFieldsEditor() {
               <input value={fields[k].label} maxLength={40} onChange={(e) => set(k, "label", e.target.value)} />
             </label>
             <label>
-              Máscara <em>(opcional)</em>
-              <input value={fields[k].mask} maxLength={30} placeholder="Ex.: XXX X" onChange={(e) => set(k, "mask", e.target.value)} />
+              Tipo do campo
+              <select value={fields[k].type} onChange={(e) => set(k, "type", e.target.value)}>
+                <option value="letters">Texto (apenas letras)</option>
+                <option value="numbers">Apenas números</option>
+              </select>
             </label>
             <label>
-              Teste
+              Máscara <em>(só números)</em>
               <input
-                value={preview[k] ?? ""}
-                placeholder={fields[k].mask ? "Digite para testar" : "texto livre"}
-                maxLength={fields[k].mask ? fields[k].mask.length : 40}
-                inputMode={fields[k].mask ? "numeric" : undefined}
-                onChange={(e) => setPreview((p) => ({ ...p, [k]: applyMaskJS(e.target.value, fields[k].mask) }))}
+                value={fields[k].mask}
+                maxLength={30}
+                placeholder="Ex.: XXX X"
+                disabled={fields[k].type !== "numbers"}
+                onChange={(e) => set(k, "mask", e.target.value)}
               />
             </label>
           </div>

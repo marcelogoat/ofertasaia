@@ -302,7 +302,7 @@ body { margin: 0; background: var(--bg); }
 .adm-fields__help { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
 .adm-fields__help code { background: var(--neutral-bg); padding: 1px 6px; border-radius: 4px; font-size: 12.5px; }
 .adm-fields__grid { display: flex; flex-direction: column; gap: 10px; }
-.adm-fields__row { display: grid; grid-template-columns: 70px 1.4fr 1fr 1fr; gap: 10px; align-items: end; padding: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.adm-fields__row { display: grid; grid-template-columns: 64px 1.4fr 1fr 1fr; gap: 10px; align-items: end; padding: 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .adm-fields__key { font-size: 12px; font-weight: 700; color: var(--muted); padding-bottom: 10px; }
 .adm-fields__row label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
 .adm-fields__row label em { font-style: normal; font-weight: 400; color: var(--muted); }
@@ -312,3 +312,9 @@ body { margin: 0; background: var(--bg); }
 .adm-fields__actions .adm-btn { width: auto; padding: 10px 20px; }
 .adm-fields__msg { font-size: 13px; font-weight: 600; color: var(--good); }
 @media (max-width: 720px) { .adm-fields__row { grid-template-columns: 1fr 1fr; } .adm-fields__key { grid-column: 1 / -1; padding: 0; } }
+.adm-fields__row select { height: 38px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 500; outline: none; cursor: pointer; }
+.adm-fields__row select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 20%, transparent); }
+.adm-fields__row input:disabled { background: var(--neutral-bg); color: var(--muted); cursor: not-allowed; }
+.adm-fields__method { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 14px; max-width: 360px; }
+.adm-fields__method input { height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 500; outline: none; }
+.adm-fields__method input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 20%, transparent); }

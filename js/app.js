@@ -25,7 +25,18 @@ document.addEventListener("DOMContentLoaded", () => {
   let selectedColor = "Preto";
   let selectedSize = null;
   let quantity = 1;
+  const CART_KEY = "bellcinta_cart";
   let cart = [];
+  try {
+    cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+  } catch (e) {
+    cart = [];
+  }
+  const saveCart = () => {
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    } catch (e) {}
+  };
 
   // --- Elements ---
   const mainImg = document.querySelector(".product-gallery__main-img");
@@ -164,14 +175,14 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <div class="size-guide-modal__table-wrap">
           <table class="size-guide-modal__table">
-            <thead><tr><th>Tamanho</th><th>Busto</th><th>Cintura</th><th>Quadril</th><th>Peso Aprox.</th></tr></thead>
+            <thead><tr><th>Tam.</th><th>Busto<small>(cm)</small></th><th>Cintura<small>(cm)</small></th><th>Quadril<small>(cm)</small></th><th>Peso<small>(kg)</small></th></tr></thead>
             <tbody>
-              <tr><td class="size-guide-modal__tam-cell">PP</td><td>78 - 84 cm</td><td>60 - 66 cm</td><td>86 - 92 cm</td><td>45 - 52 kg</td></tr>
-              <tr><td class="size-guide-modal__tam-cell">P</td><td>85 - 91 cm</td><td>67 - 73 cm</td><td>93 - 99 cm</td><td>53 - 62 kg</td></tr>
-              <tr><td class="size-guide-modal__tam-cell">M</td><td>92 - 98 cm</td><td>74 - 80 cm</td><td>100 - 106 cm</td><td>63 - 72 kg</td></tr>
-              <tr><td class="size-guide-modal__tam-cell">G</td><td>99 - 105 cm</td><td>81 - 87 cm</td><td>107 - 113 cm</td><td>73 - 82 kg</td></tr>
-              <tr><td class="size-guide-modal__tam-cell">GG</td><td>106 - 112 cm</td><td>88 - 94 cm</td><td>114 - 120 cm</td><td>83 - 92 kg</td></tr>
-              <tr><td class="size-guide-modal__tam-cell">XG</td><td>113 - 120 cm</td><td>95 - 102 cm</td><td>121 - 128 cm</td><td>93 - 105 kg</td></tr>
+              <tr><td class="size-guide-modal__tam-cell">PP</td><td>78–84</td><td>60–66</td><td>86–92</td><td>45–52</td></tr>
+              <tr><td class="size-guide-modal__tam-cell">P</td><td>85–91</td><td>67–73</td><td>93–99</td><td>53–62</td></tr>
+              <tr><td class="size-guide-modal__tam-cell">M</td><td>92–98</td><td>74–80</td><td>100–106</td><td>63–72</td></tr>
+              <tr><td class="size-guide-modal__tam-cell">G</td><td>99–105</td><td>81–87</td><td>107–113</td><td>73–82</td></tr>
+              <tr><td class="size-guide-modal__tam-cell">GG</td><td>106–112</td><td>88–94</td><td>114–120</td><td>83–92</td></tr>
+              <tr><td class="size-guide-modal__tam-cell">XG</td><td>113–120</td><td>95–102</td><td>121–128</td><td>93–105</td></tr>
             </tbody>
           </table>
         </div>
@@ -254,6 +265,60 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateCartBadge() {
     const total = cart.reduce((acc, item) => acc + item.qty, 0);
     if (cartBadge) cartBadge.textContent = String(total);
+    saveCart();
+  }
+  updateCartBadge();
+
+  // --- Order Bump (offer shown inside the cart) ---
+  const ORDER_BUMP = {
+    name: "Sutiã com Renda Pós Preto",
+    color: "Preto",
+    subtitle: "Cor: Preto | Compressão &amp; Conforto",
+    price: 34.9,
+    oldPrice: 89.9,
+    img: "https://miraclebrasil.com/images/product/sutia-renda-preto.png",
+    sizes: ["PP", "P", "M", "G", "GG", "XG"],
+  };
+  let bumpSize = "M";
+  const fmtBRL = (v) => "R$ " + v.toFixed(2).replace(".", ",");
+
+  function renderOrderBump() {
+    if (cart.some((i) => i.bump)) return "";
+    const off = Math.round((1 - ORDER_BUMP.price / ORDER_BUMP.oldPrice) * 100);
+    return `
+      <div class="order-bump">
+        <div class="order-bump__top">
+          <span class="order-bump__tag">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.94 14.06 4 20"/><path d="m14.06 9.94 5.94-5.94"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><path d="m4.93 4.93 2.12 2.12"/><path d="m16.95 16.95 2.12 2.12"/></svg>
+            OFERTA EXCLUSIVA
+          </span>
+          <span class="order-bump__off">${off}% OFF</span>
+        </div>
+        <div class="order-bump__body">
+          <img class="order-bump__img" src="${ORDER_BUMP.img}" alt="${ORDER_BUMP.name}" />
+          <div class="order-bump__info">
+            <div class="order-bump__name">${ORDER_BUMP.name}</div>
+            <div class="order-bump__sub">${ORDER_BUMP.subtitle}</div>
+            <div class="order-bump__prices">
+              <span class="order-bump__old">${fmtBRL(ORDER_BUMP.oldPrice)}</span>
+              <span class="order-bump__price">${fmtBRL(ORDER_BUMP.price)}</span>
+            </div>
+            <div class="order-bump__label">ESCOLHA SEU TAMANHO:</div>
+            <div class="order-bump__sizes">
+              ${ORDER_BUMP.sizes
+                .map(
+                  (s) =>
+                    `<button type="button" class="order-bump__size${s === bumpSize ? " order-bump__size--active" : ""}" data-size="${s}">${s}</button>`
+                )
+                .join("")}
+            </div>
+            <button type="button" class="order-bump__btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              RESGATAR POR ${fmtBRL(ORDER_BUMP.price)}
+            </button>
+          </div>
+        </div>
+      </div>`;
   }
 
   function openCartDrawer() {
@@ -270,7 +335,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const subtotal = cart.reduce((sum, it) => sum + it.price * it.qty, 0);
       drawer.innerHTML = `
         <div class="cart-drawer__header">
-          <h2>Minha Sacola (${cart.reduce((a, b) => a + b.qty, 0)})</h2>
+          <h2>Seu Carrinho</h2>
           <button class="cart-drawer__close" aria-label="Fechar carrinho">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
@@ -290,25 +355,26 @@ document.addEventListener("DOMContentLoaded", () => {
                         <div class="cart-drawer__item-variant">Cor: ${item.color} | Tam: ${item.size}</div>
                         <div class="cart-drawer__item-actions">
                           <div class="cart-drawer__qty-controls">
-                            <button class="cart-drawer__qty-btn" data-act="dec" data-idx="${idx}">-</button>
+                            <button class="cart-drawer__qty-btn" data-act="dec" data-idx="${idx}" aria-label="Diminuir"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
                             <span class="cart-drawer__qty">${item.qty}</span>
-                            <button class="cart-drawer__qty-btn" data-act="inc" data-idx="${idx}">+</button>
+                            <button class="cart-drawer__qty-btn" data-act="inc" data-idx="${idx}" aria-label="Aumentar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button>
                           </div>
                           <span class="cart-drawer__item-price">R$ ${(item.price * item.qty).toFixed(2).replace(".", ",")}</span>
                         </div>
                       </div>
-                      <button class="cart-drawer__remove-btn" data-act="rem" data-idx="${idx}" aria-label="Remover">✕</button>
+                      <button class="cart-drawer__remove-btn" data-act="rem" data-idx="${idx}" aria-label="Remover"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>
                     </li>`
                     )
                     .join("")}
-                </ul>`
+                </ul>
+                ${renderOrderBump()}`
           }
         </div>
         ${
           cart.length > 0
             ? `<div class="cart-drawer__footer">
                 <div class="cart-drawer__subtotal"><span>Subtotal</span><span>R$ ${subtotal.toFixed(2).replace(".", ",")}</span></div>
-                <button class="cart-drawer__checkout-btn">FINALIZAR COMPRA</button>
+                <button class="cart-drawer__checkout-btn">FINALIZAR COMPRA <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
               </div>`
             : ""
         }
@@ -332,8 +398,30 @@ document.addEventListener("DOMContentLoaded", () => {
           renderCart();
         };
       });
+      drawer.querySelectorAll(".order-bump__size").forEach((b) => {
+        b.onclick = () => {
+          bumpSize = b.dataset.size;
+          drawer.querySelectorAll(".order-bump__size").forEach((s) =>
+            s.classList.toggle("order-bump__size--active", s === b)
+          );
+        };
+      });
+      drawer.querySelector(".order-bump__btn")?.addEventListener("click", () => {
+        cart.push({
+          name: ORDER_BUMP.name,
+          color: ORDER_BUMP.color,
+          size: bumpSize,
+          qty: 1,
+          price: ORDER_BUMP.price,
+          img: ORDER_BUMP.img,
+          bump: true,
+        });
+        updateCartBadge();
+        renderCart();
+      });
       drawer.querySelector(".cart-drawer__checkout-btn")?.addEventListener("click", () => {
-        alert("Pedido recebido com sucesso! Obrigado por comprar na BELLCINTA.");
+        saveCart();
+        window.location.href = "./checkout.html";
       });
     }
 

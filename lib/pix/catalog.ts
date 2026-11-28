@@ -6,7 +6,7 @@ import "server-only";
  * Keep in sync with the prices shown in public/js/app.js.
  */
 export const PRODUCTS = {
-  "cinta-pre-moldada": { name: "Cinta Modeladora Pré-Moldada", priceCents: 6990 },
+  "cinta-pre-moldada": { name: "Cinta Modeladora Pré-Moldada", priceCents: 8990 },
   "sutia-renda-preto": { name: "Sutiã com Renda Pós Preto", priceCents: 3490 },
 } as const;
 
