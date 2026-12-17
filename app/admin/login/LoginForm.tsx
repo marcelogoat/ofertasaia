@@ -37,7 +37,7 @@ export default function LoginForm({ next }: { next: string }) {
         <div className="adm-brand">
           <span className="adm-logo">B</span>
           <div>
-            <strong>BELLCINTA</strong>
+            <strong>Miracle Belt</strong>
             <small>Painel de vendas</small>
           </div>
         </div>

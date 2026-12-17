@@ -108,7 +108,7 @@
     $('[data-panel="paid"]').innerHTML =
       '<div class="ck-success__icon"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>' +
       "<h2>Pagamento confirmado!</h2>" +
-      "<p>Recebemos o seu pagamento. Obrigado pela compra na BELLCINTA!</p>" +
+      "<p>Recebemos o seu pagamento. Obrigado pela compra na Miracle Belt!</p>" +
       trackCode +
       '<a class="ck-btn-ghost-link" href="./index.html">Voltar para a loja</a>';
     show("paid");

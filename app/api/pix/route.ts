@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
   try {
     const pix = await createPix({
       amount,
-      description: `Pedido BELLCINTA ${orderId.slice(0, 8).toUpperCase()}`,
+      description: `Pedido Miracle Belt ${orderId.slice(0, 8).toUpperCase()}`,
       external_id: orderId,
       callback_url: callbackUrl(req),
       payer: {

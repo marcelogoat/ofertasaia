@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // --- State ---
   const images = [
     "./images/product/ref_02.png",
-    "./images/product/ref_01.png",
+    "./images/product/ref_01.webp",
     "./images/product/ref_03.png",
     "./images/product/ref_04.png",
     "./images/product/ref_05.png",
@@ -215,7 +215,7 @@ document.addEventListener("DOMContentLoaded", () => {
     overlay.innerHTML = `
       <div class="mobile-menu-drawer">
         <div class="mobile-menu-drawer__header">
-          <div class="mobile-menu-drawer__logo"><img alt="BELLCINTA" class="mobile-menu-drawer__logo-img" src="./images/logo.png"></div>
+          <div class="mobile-menu-drawer__logo"><img alt="Miracle Belt" class="mobile-menu-drawer__logo-img" src="./images/logo.png"></div>
           <button class="mobile-menu-drawer__close" aria-label="Fechar menu">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>

@@ -1,6 +1,6 @@
 import "server-only";
 
-/** Email-safe HTML (tables + inline styles). BELLCINTA transactional e-mails. */
+/** Email-safe HTML (tables + inline styles). Miracle Belt transactional e-mails. */
 
 const PINK = "#e54e88";
 const DARK = "#111111";
@@ -40,13 +40,13 @@ function shell(inner: string, opts: { logoUrl: string; siteUrl: string; preheade
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
       <tr><td align="center" style="padding:6px 0 16px;">
         <a href="${esc(opts.siteUrl)}" style="text-decoration:none;color:${PINK};font-size:20px;font-weight:800;letter-spacing:.12em;">
-          <img src="${esc(opts.logoUrl)}" alt="BELLCINTA" width="52" height="52" style="display:inline-block;border:0;border-radius:50%;vertical-align:middle;" />
+          <img src="${esc(opts.logoUrl)}" alt="Miracle Belt" width="170" height="53" style="display:inline-block;border:0;max-width:170px;height:auto;vertical-align:middle;" />
         </a>
       </td></tr>
       ${inner}
       <tr><td style="padding:22px 8px;text-align:center;color:${MUTED};font-size:12px;line-height:1.6;">
         Precisa de ajuda com o seu pedido? É só responder este e-mail.<br/>
-        © BELLCINTA · Todos os direitos reservados
+        © Miracle Belt · Todos os direitos reservados
       </td></tr>
     </table>
   </td></tr>
@@ -89,7 +89,7 @@ export function pendingPixEmail(o: {
       </div>
       <hr style="border:none;border-top:1px solid ${BORDER};margin:22px 0;"/>
       <p style="font-size:16px;font-weight:700;color:${DARK};margin:0 0 8px;">Olá, ${firstName(o.name)}!</p>
-      <p style="font-size:14px;color:${MUTED};line-height:1.6;margin:0 0 6px;">Vimos que você gerou um Pix na BELLCINTA, mas o pagamento ainda não foi concluído.</p>
+      <p style="font-size:14px;color:${MUTED};line-height:1.6;margin:0 0 6px;">Vimos que você gerou um Pix na Miracle Belt, mas o pagamento ainda não foi concluído.</p>
       <p style="font-size:14px;color:${MUTED};line-height:1.6;margin:0 0 20px;">Para garantir o seu pedido e o envio o quanto antes, é só finalizar o pagamento. Leva menos de 1 minuto.</p>
 
       <div style="background:#faf7f9;border:1px dashed ${PINK};border-radius:12px;padding:18px;text-align:center;">

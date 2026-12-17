@@ -7,7 +7,7 @@ export async function sendEmail(opts: { to: string; subject: string; html: strin
     console.warn("[email] skipped: RESEND_API_KEY not set");
     return { skipped: true as const };
   }
-  const from = process.env.MAIL_FROM || "BELLCINTA <onboarding@resend.dev>";
+  const from = process.env.MAIL_FROM || "Miracle Belt <onboarding@resend.dev>";
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",

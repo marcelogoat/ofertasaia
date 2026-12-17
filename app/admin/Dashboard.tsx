@@ -209,7 +209,7 @@ export default function Dashboard() {
         <div className="adm-brand">
           <span className="adm-logo">B</span>
           <div>
-            <strong>BELLCINTA</strong>
+            <strong>Miracle Belt</strong>
             <small>Painel de vendas</small>
           </div>
         </div>
@@ -661,7 +661,7 @@ function OrderDrawer({ order: o, onClose }: { order: Order; onClose: () => void 
           {c && o.status !== "paid" && (
             <a
               className="adm-btn"
-              href={`${wa}?text=${encodeURIComponent(`Oi ${c.name.split(" ")[0]}! Vi que você gerou o Pix do seu pedido na BELLCINTA. Posso te ajudar a finalizar?`)}`}
+              href={`${wa}?text=${encodeURIComponent(`Oi ${c.name.split(" ")[0]}! Vi que você gerou o Pix do seu pedido na Miracle Belt. Posso te ajudar a finalizar?`)}`}
               target="_blank"
               rel="noopener noreferrer"
             >
