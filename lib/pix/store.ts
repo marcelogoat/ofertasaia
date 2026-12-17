@@ -54,6 +54,7 @@ type OrderData = {
   expiresAt: number | null;
   customer: Customer | null;
   utm: Record<string, string> | null;
+  ip?: string | null; // visitor IP that generated the Pix (so the admin can block abusers)
   pix?: { copyPaste: string; amount: number; expiresAt: number | null }; // to reopen the Pix screen from the e-mail link
 };
 
@@ -89,6 +90,7 @@ export async function saveOrder(o: {
   customer: Customer;
   utm?: Record<string, string>;
   expiresAt?: number | null;
+  ip?: string;
   pix?: { copyPaste: string; amount: number; expiresAt: number | null };
 }) {
   const r = redis();
@@ -103,6 +105,7 @@ export async function saveOrder(o: {
     expiresAt: o.expiresAt ?? null,
     customer: o.customer,
     utm: o.utm && Object.keys(o.utm).length ? o.utm : null,
+    ip: o.ip ?? null,
     pix: o.pix,
   };
   // Same Pix returned twice (idempotent retry): keep the first record.
@@ -298,6 +301,7 @@ export type AdminOrder = {
   tracking: string | null;
   customer: Customer | null;
   utm: Record<string, string> | null;
+  ip: string | null;
 };
 
 /** Pending charges past their expiry are shown as expired even if no webhook told us. */
@@ -345,6 +349,7 @@ export async function listOrders(sinceMs: number, limit = 500): Promise<AdminOrd
       tracking: track[id] || null,
       customer: d.customer,
       utm: d.utm,
+      ip: d.ip ?? null,
     });
   }
   return out;

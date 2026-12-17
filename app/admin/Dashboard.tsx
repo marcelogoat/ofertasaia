@@ -28,6 +28,7 @@ type Order = {
   tracking: string | null;
   customer: Customer | null;
   utm: Record<string, string> | null;
+  ip: string | null;
 };
 type Overview = {
   range: Range;
@@ -103,7 +104,8 @@ type DeliveryOrder = {
 };
 type Delivery = { now: number; count: number; totalCents: number; orders: DeliveryOrder[] };
 type Range = "today" | "7d" | "30d" | "90d";
-type Tab = "overview" | "sales" | "shipments" | "delivery" | "live";
+type Tab = "overview" | "sales" | "shipments" | "delivery" | "live" | "security";
+type BlockedIp = { ip: string; at: number; note: string };
 
 // ---------- Formatting ----------
 const TZ = "America/Sao_Paulo";
@@ -181,7 +183,7 @@ export default function Dashboard() {
   useEffect(() => {
     try {
       const t = localStorage.getItem("adm_tab") as Tab | null;
-      if (t === "overview" || t === "sales" || t === "shipments" || t === "delivery" || t === "live") setTab(t);
+      if (t === "overview" || t === "sales" || t === "shipments" || t === "delivery" || t === "live" || t === "security") setTab(t);
       const r = localStorage.getItem("adm_range") as Range | null;
       if (r && r in RANGE_LABEL) setRange(r);
     } catch {}
@@ -234,6 +236,9 @@ export default function Dashboard() {
             <span className="adm-pulse" aria-hidden /> Ao vivo
             <span className="adm-count adm-count--live">{live.data ? live.data.total : "·"}</span>
           </button>
+          <button role="tab" aria-selected={tab === "security"} className={tab === "security" ? "on" : ""} onClick={() => pickTab("security")}>
+            Segurança
+          </button>
         </nav>
         <button className="adm-logout" onClick={logout}>
           Sair
@@ -242,7 +247,7 @@ export default function Dashboard() {
       </header>
 
       <main className="adm-main">
-        {tab !== "live" && tab !== "shipments" && (
+        {tab !== "live" && tab !== "shipments" && tab !== "security" && (
           <div className="adm-toolbar">
             <div className="adm-seg" role="group" aria-label="Período">
               {(Object.keys(RANGE_LABEL) as Range[]).map((r) => (
@@ -262,6 +267,7 @@ export default function Dashboard() {
         {tab === "shipments" && <ShipmentsTab data={shipments.data} error={shipments.error} onOpen={setSelected} orders={overview.data?.orders ?? []} />}
         {tab === "delivery" && <DeliveryTab data={delivery.data} error={delivery.error} />}
         {tab === "live" && <LiveTab data={live.data} error={live.error} />}
+        {tab === "security" && <SecurityTab orders={overview.data?.orders ?? []} />}
       </main>
 
       {selected && <OrderDrawer order={selected} onClose={() => setSelected(null)} />}
@@ -653,6 +659,32 @@ function OrderDrawer({ order: o, onClose }: { order: Order; onClose: () => void 
               {Object.entries(o.utm)
                 .map(([k, v]) => `${k}: ${v}`)
                 .join(" · ")}
+            </p>
+          </>
+        )}
+
+        {o.ip && (
+          <>
+            <h3>IP do visitante</h3>
+            <p className="adm-track">
+              <span className="mono">{o.ip}</span>
+              <button className="adm-copy-mini" onClick={() => navigator.clipboard?.writeText(o.ip!)}>
+                Copiar
+              </button>
+              <button
+                className="adm-copy-mini adm-copy-mini--danger"
+                onClick={async () => {
+                  if (!window.confirm(`Bloquear o IP ${o.ip}? Ele não vai mais conseguir acessar a loja nem gerar Pix.`)) return;
+                  const r = await fetch("/api/admin/blocklist", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ ip: o.ip, note: `Pedido ${shortId(o.id)}` }),
+                  }).catch(() => null);
+                  window.alert(r && r.ok ? "IP bloqueado." : "Não foi possível bloquear.");
+                }}
+              >
+                Bloquear IP
+              </button>
             </p>
           </>
         )}
@@ -1089,6 +1121,190 @@ function LiveTab({ data, error }: { data: Live | null; error: string | null }) {
             <Empty text="Quando alguém abrir a loja, aparece aqui." />
           )}
         </div>
+      </section>
+    </>
+  );
+}
+
+// ---------- Segurança (bloqueio de IP) ----------
+function SecurityTab({ orders }: { orders: Order[] }) {
+  const [blocked, setBlocked] = useState<BlockedIp[] | null>(null);
+  const [ip, setIp] = useState("");
+  const [note, setNote] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      const r = await fetch("/api/admin/blocklist", { cache: "no-store" });
+      if (r.status === 401) {
+        window.location.href = "/admin/login";
+        return;
+      }
+      const d = await r.json();
+      setBlocked(d.blocked || []);
+    } catch {
+      setBlocked([]);
+    }
+  }, []);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const blockedSet = useMemo(() => new Set((blocked ?? []).map((b) => b.ip)), [blocked]);
+
+  // IPs that generated the most Pix in the current period — the likely abusers.
+  const topIps = useMemo(() => {
+    const m = new Map<string, { ip: string; count: number; paid: number; last: number }>();
+    for (const o of orders) {
+      if (!o.ip) continue;
+      const e = m.get(o.ip) || { ip: o.ip, count: 0, paid: 0, last: 0 };
+      e.count++;
+      if (o.status === "paid") e.paid++;
+      e.last = Math.max(e.last, o.createdAt);
+      m.set(o.ip, e);
+    }
+    return [...m.values()].sort((a, b) => b.count - a.count).slice(0, 12);
+  }, [orders]);
+
+  async function block(targetIp: string, targetNote = "") {
+    const clean = targetIp.trim();
+    if (!clean) return;
+    setBusy(true);
+    setMsg("");
+    try {
+      const r = await fetch("/api/admin/blocklist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ip: clean, note: targetNote }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error === "invalid_ip" ? "IP inválido." : "Erro ao bloquear.");
+      setBlocked(d.blocked || []);
+      setIp("");
+      setNote("");
+      setMsg("IP bloqueado.");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Erro.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function unblock(targetIp: string) {
+    setBusy(true);
+    setMsg("");
+    try {
+      const r = await fetch("/api/admin/blocklist", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ip: targetIp }),
+      });
+      const d = await r.json().catch(() => ({}));
+      setBlocked(d.blocked || []);
+      setMsg("Bloqueio removido.");
+    } catch {
+      setMsg("Erro ao remover.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <section className="adm-card">
+        <div className="adm-card__head">
+          <h2>Bloquear um IP</h2>
+          <span className="adm-muted">quem for bloqueado não acessa a loja nem gera Pix</span>
+        </div>
+        <p className="adm-fields__help">
+          Cole o IP de quem está abusando (você encontra o IP em cada pedido, na aba <strong>Vendas</strong>, ou na lista abaixo de quem mais gerou Pix). Além disso, cada visitante já tem um <strong>limite automático</strong> de Pix por alguns minutos.
+        </p>
+        <div className="adm-sec__form">
+          <input className="adm-search" placeholder="Ex.: 189.45.12.33" value={ip} maxLength={45} onChange={(e) => setIp(e.target.value)} />
+          <input className="adm-search" placeholder="Motivo (opcional)" value={note} maxLength={120} onChange={(e) => setNote(e.target.value)} />
+          <button className="adm-btn" onClick={() => block(ip, note)} disabled={busy || !ip.trim()}>
+            Bloquear
+          </button>
+        </div>
+        {msg && <p className="adm-fields__msg">{msg}</p>}
+      </section>
+
+      <section className="adm-card">
+        <div className="adm-card__head">
+          <h2>IPs bloqueados</h2>
+          <span className="adm-muted">
+            {blocked ? blocked.length : "…"} {blocked && blocked.length === 1 ? "IP" : "IPs"}
+          </span>
+        </div>
+        {blocked && blocked.length ? (
+          <ul className="adm-sec__list">
+            {blocked.map((b) => (
+              <li key={b.ip}>
+                <div>
+                  <strong className="mono">{b.ip}</strong>
+                  <small>
+                    {b.note ? b.note + " · " : ""}
+                    {b.at ? "bloqueado " + dateTime(b.at) : ""}
+                  </small>
+                </div>
+                <button className="adm-btn-ghost" onClick={() => unblock(b.ip)} disabled={busy}>
+                  Desbloquear
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty text={blocked ? "Nenhum IP bloqueado." : "Carregando…"} />
+        )}
+      </section>
+
+      <section className="adm-card">
+        <div className="adm-card__head">
+          <h2>IPs que mais geraram Pix</h2>
+          <span className="adm-muted">no período selecionado · ajuda a achar abusadores</span>
+        </div>
+        {topIps.length ? (
+          <div className="adm-table-wrap">
+            <table className="adm-table">
+              <thead>
+                <tr>
+                  <th>IP</th>
+                  <th className="num">Pix gerados</th>
+                  <th className="num">Pagos</th>
+                  <th>Último</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {topIps.map((t) => (
+                  <tr key={t.ip}>
+                    <td data-l="IP" className="mono">
+                      {t.ip}
+                    </td>
+                    <td data-l="Pix gerados" className="num">
+                      <strong>{int(t.count)}</strong>
+                    </td>
+                    <td data-l="Pagos" className="num">
+                      {int(t.paid)}
+                    </td>
+                    <td data-l="Último">{dateTime(t.last)}</td>
+                    <td data-l="">
+                      {blockedSet.has(t.ip) ? (
+                        <span className="adm-muted">bloqueado</span>
+                      ) : (
+                        <button className="adm-copy-mini adm-copy-mini--danger" onClick={() => block(t.ip, "muitos Pix")} disabled={busy}>
+                          Bloquear
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <Empty text="Sem dados de IP ainda. Os IPs aparecem conforme novos Pix são gerados." />
+        )}
       </section>
     </>
   );

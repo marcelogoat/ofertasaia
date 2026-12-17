@@ -9,6 +9,7 @@ import { saveOrder } from "@/lib/pix/store";
 import { hashedUserData } from "@/lib/meta/userData";
 import { sendEmail, siteBase } from "@/lib/email/resend";
 import { pendingPixEmail } from "@/lib/email/templates";
+import { clientIp, isBlocked, tooManyPix } from "@/lib/security/blocklist";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -86,6 +87,20 @@ export async function POST(req: NextRequest) {
   const { orderId, items, frete, payer, address, utm } = parsed.data;
   const { products, amount } = priceOrder(items, frete);
 
+  // Block abusive IPs and cap how many Pix one IP can generate (anti "Pix infinito").
+  const ip = clientIp(req);
+  if (ip) {
+    if (await isBlocked(ip)) {
+      return NextResponse.json({ error: "blocked", message: "Acesso bloqueado." }, { status: 403 });
+    }
+    if (await tooManyPix(ip)) {
+      return NextResponse.json(
+        { error: "rate_limited", message: "Muitas tentativas de pagamento. Aguarde alguns minutos e tente novamente." },
+        { status: 429 }
+      );
+    }
+  }
+
   try {
     const pix = await createPix({
       amount,
@@ -119,6 +134,7 @@ export async function POST(req: NextRequest) {
         pix: { copyPaste, amount: amountCents, expiresAt: expiresAtMs },
         id: pix.id,
         orderId,
+        ip: ip || undefined,
         amountCents: pix.amount ?? amount,
         items: items.map((l) => ({
           sku: l.sku,
